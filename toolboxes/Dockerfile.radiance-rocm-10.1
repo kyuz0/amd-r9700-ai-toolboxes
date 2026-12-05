@@ -61,6 +61,16 @@ FROM builder AS tested
 ARG TEST_JOBS=8
 ARG TEST_CPU_BUDGET_SCALE=1
 ARG TEST_TIMING_RETRIES=0
+COPY radiance/host-tests-v2.6.0.patch /host-tests-v2.6.0.patch
+# Bound the zero-KV fixture's CPU allocation and synchronize its routing peers.
+# This changes test fixtures only; every original assertion remains required.
+RUN if [ "$(git -C /src rev-parse HEAD)" = 63965a4e2c146b131a54d2e28e8e4b3ab8fabc86 ]; then \
+      git -C /src apply --check /host-tests-v2.6.0.patch \
+   && git -C /src apply /host-tests-v2.6.0.patch \
+   && cmake --build /build --target front_test mem_test -j2 \
+   && cp /host-tests-v2.6.0.patch /opt/radiance/share/doc/radiance/host-tests.patch \
+   && sha256sum /host-tests-v2.6.0.patch > /opt/radiance/share/doc/radiance/host-tests-patch.sha256; \
+    fi
 COPY radiance/run-host-tests.py /run-host-tests.py
 RUN RAD_TEST_CPU_BUDGET_SCALE="$TEST_CPU_BUDGET_SCALE" python3 /run-host-tests.py --build /build --jobs "$TEST_JOBS" --timing-retries "$TEST_TIMING_RETRIES" --receipt /opt/radiance/share/doc/radiance/host-test-attempts.json \
  && touch /opt/radiance/share/doc/radiance/host-tests-passed \
