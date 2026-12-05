@@ -82,6 +82,7 @@ jobs:
             JOBS=2
             TEST_JOBS=1
             TEST_CPU_BUDGET_SCALE=2
+            TEST_TIMING_RETRIES=2
           cache-from: type=gha,scope=radiance-stock-rocm101
           cache-to: type=gha,mode=max,scope=radiance-stock-rocm101
       - name: Check native toolbox and capture provenance
