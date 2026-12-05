@@ -80,7 +80,7 @@ jobs:
           build-args: |
             RADIANCE_REF=${{ steps.source.outputs.revision }}
             JOBS=2
-            TEST_JOBS=2
+            TEST_JOBS=1
             TEST_CPU_BUDGET_SCALE=2
           cache-from: type=gha,scope=radiance-stock-rocm101
           cache-to: type=gha,mode=max,scope=radiance-stock-rocm101
