@@ -5,7 +5,7 @@ on:
     inputs:
       engine:
         type: choice
-        options: [affinity, hipfire, strata]
+        options: [affinity, hipfire, strata, maya]
         required: true
         description: Engine whose actual candidate passed target-GPU qualification
       digest:
@@ -40,7 +40,7 @@ jobs:
           python3 - <<'PY'
           import os, re
           from urllib.parse import urlparse
-          assert os.environ['ENGINE'] in {'affinity', 'hipfire', 'strata'}
+          assert os.environ['ENGINE'] in {'affinity', 'hipfire', 'strata', 'maya'}
           assert re.fullmatch(r'sha256:[0-9a-f]{64}', os.environ['DIGEST'])
           assert re.fullmatch(r'[0-9a-f]{40}', os.environ['REVISION'])
           url = urlparse(os.environ['QUALIFICATION_URL'])
@@ -64,6 +64,7 @@ jobs:
           assert config['config']['Labels']['org.opencontainers.image.revision'] == os.environ['REVISION']
           PY
           channel="$ENGINE-rocm-10.1"
+          if [[ "$ENGINE" == maya ]]; then channel=maya-rocm-10.0; fi
           immutable="${channel}_release_${GITHUB_RUN_ID}_${GITHUB_RUN_ATTEMPT}"
           for tag in "$immutable" "$channel"; do
             skopeo copy --all --preserve-digests --authfile "$HOME/.docker/config.json" "docker://$IMAGE@$DIGEST" "docker://$IMAGE:$tag"

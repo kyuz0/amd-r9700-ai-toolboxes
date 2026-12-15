@@ -5,7 +5,7 @@ on:
     inputs:
       engine:
         type: choice
-        options: [all, affinity, hipfire, strata]
+        options: [all, affinity, hipfire, strata, maya]
         default: all
         description: Engine candidate to build
       source_revision:
@@ -26,7 +26,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        engine: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.engine != 'all' && format('["{0}"]', inputs.engine) || '["affinity","hipfire","strata"]') }}
+        engine: ${{ fromJSON(github.event_name == 'workflow_dispatch' && inputs.engine != 'all' && format('["{0}"]', inputs.engine) || '["affinity","hipfire","strata","maya"]') }}
     concurrency:
       group: quad-candidate-${{ matrix.engine }}-${{ github.ref }}
       cancel-in-progress: false
@@ -75,6 +75,7 @@ jobs:
             affinity) binary=affinity ;;
             hipfire) binary=hipfire ;;
             strata) binary=strata-dsv41 ;;
+            maya) binary=maya-ds4 ;;
           esac
           docker run --rm --network none quad-candidate:check "$binary" --help > provenance/help.txt 2>&1
           test -s provenance/help.txt

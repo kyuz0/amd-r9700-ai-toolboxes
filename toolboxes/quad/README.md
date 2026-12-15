@@ -1,9 +1,10 @@
 # Experimental four-R9700 DeepSeek toolboxes
 
-These source recipes package three distinct inference engines for Radeon AI PRO R9700 (`gfx1201`). They retain a compiler/runtime environment and an interactive shell for Toolbx/Distrobox, plus the native engine executables.
+These source recipes package four distinct inference engines for Radeon AI PRO R9700 (`gfx1201`). They retain a compiler/runtime environment and an interactive shell for Toolbx/Distrobox, plus the native engine executables.
 
 | Engine | Source channel | ROCm | Native format | Intended profile |
 | --- | --- | --- | --- | --- |
+| Maya | Stable `mw00/project-maya` release | 10.0 | Maya-XS GGUF, Q6_K Engram, DSpark and vision | DeepSeek-V4.1-Flash-1214, four GPUs, one sequence |
 | Affinity | Maintained `neuromaniacMD/affinity` `v4-fixes` branch with the included HTTP-v2 overlay | 10.1 | `.aff`, matched `.dspark.aff`, tokenizer JSON | DeepSeek-V4-Flash-0731, four GPUs, GPU-resident target experts, target-only or DSpark, one sequence |
 | hipfire | Compatible stable `warpfront/hipfire` release (0.4.4 for the curated 0731 MQ2R) | 10.1 | MQ2R | DeepSeek-V4-Flash-0731, four GPUs, target-only, F32 KV |
 | Strata | Latest stable `Niko1221/Strata` release | 10.1 | GSQ-RCO IQ2_XXS GGUF, Engram, auxiliary sidecars and native metadata | DeepSeek-V4.1-Flash-1017, four GPUs, six-expert routing with expert offload, target-only or DSpark, one sequence |
@@ -11,6 +12,17 @@ These source recipes package three distinct inference engines for Radeon AI PRO 
 The workflow **Build quad R9700 engine candidates** resolves and records the actual source commit. It can build all engines or one engine, with the latest stable source or an explicit full commit. Affinity's selected maintained branch has no versioned release; its resolved revision and the included overlay identify that build. CPU code is portable rather than compiled for the build runner's native ISA.
 
 CI runs the real executable's help command, checks its installed source identity, uploads provenance, and publishes an immutable candidate tag. Candidate publication does not change a rolling channel. GPU inference, the selected model and decoding modes, ordinary installation and clean shutdown must pass on the target hardware before promotion. The workflow does not download model weights or claim GPU support from a CPU build.
+
+## Maya entrypoints
+
+Select `maya` and source revision `f8cbd3e0ba75bd661664dc146ea64ec5ea1017fb` for v1.2.19. The [Maya-XS bundle](https://huggingface.co/peasantsmith/DeepSeek-V4.1-Flash-1214-Maya-GGUF/tree/af3e71e8120a88709a64417421ca52f06da39882) needs all five Maya-XS shards, both dspark-xs2 files and both vision files. Keep the directory structure on a fast SSD. Mount the bundle at the same absolute path during preparation and serving. With the bundle mounted at `/models/1214`, run these commands inside the toolbox.
+
+```sh
+maya-prepare --family deepseek --model /models/1214/Maya-XS --drafter /models/1214/dspark/dspark-xs2.json --output /models/1214/pack
+maya-serve --family deepseek --pack /models/1214/pack --context 262144
+```
+
+Maya distributes layers across four GPUs and reads Engram tables from disk. The server listens on loopback port 8000 by default. Use `--mode dspark` for the matched drafter and `--no-vision` for text only.
 
 ## Strata entrypoints
 
@@ -22,4 +34,4 @@ The HTTP server exposes chat APIs. Native full-prompt timings and standard cache
 
 ## Channel promotion
 
-After reviewing actual-image GPU qualification, run **Promote qualified R9700 engine** with its exact manifest digest, full source revision and a link to the public qualification review. The workflow checks the registry config's architecture and source identity, copies that same manifest to a unique release tag and the engine's rolling `ENGINE-rocm-10.1` channel, then verifies both digests. It does not rebuild or select a different candidate. Record the previous channel digest before promotion for rollback.
+After reviewing actual-image GPU qualification, run **Promote qualified R9700 engine** with its exact manifest digest, full source revision and a link to the public qualification review. The workflow checks the registry config's architecture and source identity, copies that same manifest to a unique release tag and the engine's rolling channel (`maya-rocm-10.0` for Maya, `ENGINE-rocm-10.1` otherwise), then verifies both digests. It does not rebuild or select a different candidate. Record the previous channel digest before promotion for rollback.
