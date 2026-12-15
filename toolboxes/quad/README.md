@@ -24,6 +24,12 @@ maya-serve --family deepseek --pack /models/1214/pack --context 262144
 
 Maya distributes layers across four GPUs and reads Engram tables from disk. The server listens on loopback port 8000 by default. Use `--mode dspark` for the matched drafter and `--no-vision` for text only.
 
+### Maya hardware qualification
+
+The [v1.2.19 candidate](https://github.com/kyuz0/amd-r9700-ai-toolboxes/actions/runs/49620887001) installed through Toolbx on four Radeon AI PRO R9700 GPUs. The manifest for `maya-rocm-10.0` is `sha256:9f52827a94c1ffd6736197e185364af4c8ca5233bc2845d525642ec2b5199e04`. Both the toolbox and native binary reported the pinned revision.
+
+The stock server loaded the prepared 1214 Maya-XS bundle with DSpark and vision enabled. It answered an arithmetic question and read a label and two colors from an image. With one sequence and automatic layer placement, the native engine processed 1,048,320 input tokens and generated 256 tokens with DSpark both enabled and disabled. This capacity check used a separate raw HTTP adapter. DSpark also accepted drafts on coding inputs. All server processes exited and the listening port closed after each test.
+
 ## Strata entrypoints
 
 `strata-prepare` accepts `--model`, `--auxiliary`, `--output`, `--main-revision` and `--aux-revision`. It uses upstream `tools/dsv41/pack_gguf.py`, installs the 2.00 bpw expert profile and checks the generated pack with `strata-dsv41 --pack-info`. Give the original GGUF directories read-only mounts and a separate writable output directory. It refuses to overwrite an existing pack and records source/model identities and generated file sizes.
